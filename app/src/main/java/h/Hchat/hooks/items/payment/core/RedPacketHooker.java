@@ -524,31 +524,18 @@ public class RedPacketHooker {
     }
 
     private boolean startLuckyMoneyActivity(Intent intent) {
-        String[] cls = {"nk4.l", "oq4.l", "pn4.l", "qm4.l", "rm4.l",
-                "sm4.l", "tm4.l", "um4.l", "vm4.l", "wl4.l"};
-        String[] mns = {"A", "B", "C", "D"};
+        // 8.0.81 起微信删除了旧启动器 A~D(Context,String,String,Intent) 静态方法，
+        // 混淆类名表命中率低，直接走 setClassName + startActivity 的显式 Intent 路径；
+        // LuckyMoneyReceiveUI 在 8.0.81 已不存在，保留 New/NotHook 两个接收页。
         String[] acts = {".ui.LuckyMoneyNewReceiveUI",
-                ".ui.LuckyMoneyNotHookReceiveUI",
-                ".ui.LuckyMoneyReceiveUI"};
-        for (String cn : cls) {
-            for (String mn : mns) {
-                for (String a : acts) {
-                    try {
-                        KavaReflector.invokeStaticMethod(
-                                KavaReflector.loadClass(cn, classLoader),
-                                mn, hostContext, "luckymoney", a, intent);
-                        logx("启动: " + a);
-                        return true;
-                    } catch (Throwable ignored) {}
-                }
-            }
-        }
+                ".ui.LuckyMoneyNotHookReceiveUI"};
         for (String a : acts) {
             try {
                 intent.setClassName(hostContext.getPackageName(),
                         "com.tencent.mm.plugin.luckymoney" + a);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 hostContext.startActivity(intent);
+                logx("启动: " + a);
                 return true;
             } catch (Throwable ignored) {}
         }

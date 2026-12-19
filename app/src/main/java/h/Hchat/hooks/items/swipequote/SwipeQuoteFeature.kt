@@ -1233,8 +1233,9 @@ private class SwipeQuoteAdapter(
         val chattingContext = KavaReflector.invokeMethod(footer, "getChattingContext") ?: return null
         val chattingContextHost = KavaReflector.invokeMethod(chattingContext, "a") ?: return null
         val manager = KavaReflector.readField(chattingContextHost, "c") ?: return null
-        val interfaces = KavaReflector.loadClass("rb4.i1", context.hostClassLoader())?.let { listOf(it) }
-            ?: emptyList()
+        val interfaces = LEGACY_QUOTE_COMPONENT_INTERFACES.mapNotNull { interfaceName ->
+            KavaReflector.loadClass(interfaceName, context.hostClassLoader())
+        }
         for (interfaceClass in interfaces) {
             val method = KavaReflector.findCompatibleMethod(manager.javaClass, "a", interfaceClass) ?: continue
             val component = KavaReflector.invoke(method, manager, interfaceClass)
@@ -1598,6 +1599,16 @@ private class SwipeQuoteAdapter(
 
     private companion object {
         const val CHAT_FOOTER = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter"
+
+        /**
+         * 聊天组件管理器取组件用的接口，按版本尝试：
+         * 8.0.76 为 rb4.i1，8.0.81 为 po.e（ChattingComponentManager#&amp;a(Class) 返回类型）。
+         * 按序加载，存在的接口都会用于匹配 manager 上签名为 a(Class) 的方法。
+         */
+        val LEGACY_QUOTE_COMPONENT_INTERFACES = listOf(
+            "po.e",
+            "rb4.i1"
+        )
         const val MSG_RETRANSMIT_UI = "com.tencent.mm.ui.transmit.MsgRetransmitUI"
         const val EXTRA_HCHAT_SILENT_REPEAT = "hchat_silent_repeat"
         const val MENU_REPEAT_ID = SingleMessageMenuLocator.HCHAT_REPEAT_MENU_ITEM_ID
