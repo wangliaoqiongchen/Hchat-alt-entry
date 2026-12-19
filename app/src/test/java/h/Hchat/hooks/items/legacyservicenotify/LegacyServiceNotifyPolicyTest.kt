@@ -49,8 +49,8 @@ class LegacyServiceNotifyPolicyTest {
     }
 
     @Test
-    fun ignoresImplicitIntentAndDefaultsEnabled() {
+    fun ignoresImplicitIntentAndDefaultsDisabled() {
         assertFalse(LegacyServiceNotifyPolicy.rewrite(Intent("android.intent.action.VIEW")))
-        assertTrue(LegacyServiceNotifySettings.DEFAULT_ENABLE)
+        assertFalse(LegacyServiceNotifySettings.DEFAULT_ENABLE)
     }
 }

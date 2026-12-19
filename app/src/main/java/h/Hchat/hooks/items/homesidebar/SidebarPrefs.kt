@@ -11,7 +11,7 @@ import h.Hchat.preferences.HchatStorage
 object SidebarPrefs {
     const val PREFS_NAME = "Hchat_home_sidebar"
     const val KEY_ENABLE = "enabled"
-    const val DEFAULT_ENABLE = true
+    const val DEFAULT_ENABLE = false
 
     @Volatile
     private var prefs: SharedPreferences? = null

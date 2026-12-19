@@ -46,7 +46,7 @@ internal fun HomeSidebarMiuixPage(
                         sp,
                         SidebarPrefs.KEY_ENABLE,
                         provider.title(),
-                        "开启后在微信主页左侧边缘向右横滑，呼出可编排卡片抽屉；长按卡片可编辑布局。",
+                        "实验功能：开启后在微信主页左侧边缘向右横滑，呼出可编排卡片抽屉；长按卡片可编辑布局。卡片会从微信进程请求天气/行情/一言等外部服务。",
                         SidebarPrefs.DEFAULT_ENABLE
                     )
                 }

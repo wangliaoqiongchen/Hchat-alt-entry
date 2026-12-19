@@ -46,7 +46,7 @@ internal fun LegacyServiceNotifyMiuixPage(
                         sp,
                         LegacyServiceNotifySettings.KEY_ENABLE,
                         provider.title(),
-                        "开启后点击服务号直接进入旧版通知列表（模板消息会话）；关闭后使用微信默认信息流页面。",
+                        "实验功能：开启后点击服务号直接进入旧版通知列表（模板消息会话）；关闭后使用微信默认信息流页面。",
                         LegacyServiceNotifySettings.DEFAULT_ENABLE
                     )
                 }

@@ -3132,7 +3132,6 @@ internal fun practicalFeatureGroups(
                 AutoReplyFeature.ID,
                 MessageAffixFeature.ID,
                 LegacyChatInputFeature.ID,
-                LegacyServiceNotifyFeature.ID,
                 LinkParseFeature.ID,
                 TypingReportBlockFeature.ID,
                 PatBlockFeature.ID,
@@ -3208,7 +3207,6 @@ internal fun practicalFeatureGroups(
                 MessageBubbleFeature.ID,
                 MessageTextColorFeature.ID,
                 HomeTextColorFeature.ID,
-                HomeSidebarFeature.ID,
                 ChatTimeStyleFeature.ID,
                 InputHintFeature.ID,
                 HideChatAvatarFeature.ID,
@@ -3247,6 +3245,13 @@ internal fun practicalFeatureGroups(
                 FakeScanCameraFeature.ID,
                 FinderMediaDownloadFeature.ID,
                 SkipWebRiskSettingsProvider.FEATURE_ID
+            )
+        ),
+        FeatureGroupEntry(
+            title = "实验功能",
+            providers = practicalProviders.filterByIds(
+                LegacyServiceNotifyFeature.ID,
+                HomeSidebarFeature.ID
             )
         )
     ).filter { it.providers.isNotEmpty() }
