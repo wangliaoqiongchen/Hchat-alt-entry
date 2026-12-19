@@ -1,6 +1,8 @@
-# Hchat alt-entry
+# Hchat alt-entry（社区延续版）
 
-Hchat 是面向已解锁 Android 设备、LSPosed 和微信的功能扩展模块。本仓库是只保留 `alt-entry` 频道的公开源码快照，适合社区继续修复功能、开发新功能和维护脚本插件运行时。
+Hchat 是面向已解锁 Android 设备、LSPosed 和微信的功能扩展模块。
+
+本仓库是原作者停更后依据 MIT 协议与作者公开声明（允许二改、只要不售卖原版）建立的社区延续版，只维护 `alt-entry` 单频道。上游快照来自 [ljh520134/Hchat-alt-entry](https://github.com/ljh520134/Hchat-alt-entry)，社区更新日志见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 给新贡献者
 
@@ -35,7 +37,7 @@ server/plugin-market/        在线插件市场后端
 
 ```sh
 git clone --branch alt-entry --single-branch \
-  https://github.com/ljh520134/Hchat-alt-entry.git
+  https://github.com/wangliaoqiongchen/Hchat-alt-entry.git
 cd Hchat-alt-entry
 git status --short --branch
 ```
