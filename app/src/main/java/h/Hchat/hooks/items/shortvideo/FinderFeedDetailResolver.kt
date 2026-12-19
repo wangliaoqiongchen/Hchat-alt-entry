@@ -40,7 +40,7 @@ internal class FinderFeedDetailResolver private constructor(
             HLog.e("$TAG 视频号 objectId 无效: $objectId")
             return null
         }
-        val scene = KavaReflector.newInstance(
+        val scene = newInstancePadded(
             requestConstructor,
             feedId,
             objectNonceId,
@@ -159,14 +159,59 @@ internal class FinderFeedDetailResolver private constructor(
         }
 
         private fun isRequestConstructor(constructor: Constructor<*>): Boolean {
-            return constructor.parameterTypes.contentEquals(
-                arrayOf(
-                    java.lang.Long.TYPE,
-                    String::class.java,
-                    java.lang.Integer.TYPE,
-                    java.lang.Integer.TYPE
-                )
-            )
+            val types = constructor.parameterTypes
+            // 8.0.49~8.0.76 为 4 参 (long feedId, String, int, int)；
+            // 8.0.81 (tk2.h4) 为 34 参大构造器，前 4 参仍是 (long, String, int, int)。
+            if (types.size == 4) {
+                return types[0] == java.lang.Long.TYPE &&
+                    types[1] == String::class.java &&
+                    types[2] == java.lang.Integer.TYPE &&
+                    types[3] == java.lang.Integer.TYPE
+            }
+            return types.size >= 4 &&
+                types[0] == java.lang.Long.TYPE &&
+                types[1] == String::class.java &&
+                types[2] == java.lang.Integer.TYPE &&
+                types[3] == java.lang.Integer.TYPE
+        }
+
+        /**
+         * 8.0.81 起请求构造器膨胀为 34 参（多为 protobuf/回调占位）。
+         * 前 4 参语义与旧 4 参一致，其余参数按类型填零值/空值。
+         */
+        private fun newInstancePadded(
+            constructor: Constructor<*>,
+            feedId: Long,
+            nonceId: String,
+            scene: Int,
+            hash: Int
+        ): Any? {
+            val types = constructor.parameterTypes
+            val base: Array<Any?> = arrayOf(feedId, nonceId, scene, hash)
+            if (types.size == base.size) {
+                return KavaReflector.newInstance(constructor, *base)
+            }
+            if (types.size < base.size) return null
+            val args = arrayOfNulls<Any?>(types.size)
+            base.copyInto(args)
+            for (i in base.size until types.size) {
+                args[i] = defaultValueFor(types[i])
+            }
+            return runCatching {
+                constructor.isAccessible = true
+                constructor.newInstance(*args)
+            }.getOrNull()
+        }
+
+        private fun defaultValueFor(type: Class<*>): Any? {
+            if (!type.isPrimitive) return null
+            return when (type) {
+                java.lang.Boolean.TYPE -> false
+                java.lang.Long.TYPE -> 0L
+                java.lang.Double.TYPE -> 0.0
+                java.lang.Float.TYPE -> 0f
+                else -> 0
+            }
         }
 
         private fun isCallbackMethod(method: Method, owner: Class<*>): Boolean {
