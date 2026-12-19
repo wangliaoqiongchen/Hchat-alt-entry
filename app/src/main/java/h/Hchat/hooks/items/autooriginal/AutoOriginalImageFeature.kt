@@ -60,8 +60,15 @@ private class AutoOriginalImageRuntime(
                 installed++
             }
         }
+        // 8.0.81 聊天发图先经 GalleryEntryUI 中转，onResume 里 doRedirect 重建 Intent
+        // 透传到相册页；必须在 onResume 前把原图参数写进中转 Intent，否则转发后丢失。
+        val entry = KavaReflector.loadClass(GALLERY_ENTRY_UI, context.hostClassLoader())
+        val entryResume = entry?.let { KavaReflector.findDeclaredMethod(it, "onResume") }
+        if (entryResume != null && hookMethod(entryResume)) {
+            installed++
+        }
         if (installed == 0) {
-            HLog.e("$TAG 未找到图片发送页面 onCreate Hook 入口")
+            HLog.e("$TAG 未找到图片发送页面 Hook 入口")
         }
         return installed > 0
     }
@@ -103,6 +110,7 @@ private class AutoOriginalImageRuntime(
     companion object {
         private const val TAG = "[Hchat:AutoOriginalImage]"
         private const val CHAT_SOURCE_TYPE = 3
+        private const val GALLERY_ENTRY_UI = "com.tencent.mm.plugin.gallery.ui.GalleryEntryUI"
         private val TARGET_CLASSES = listOf(
             "com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI",
             "com.tencent.mm.plugin.gallery.ui.ImagePreviewUI"
